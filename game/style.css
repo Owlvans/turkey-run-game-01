@@ -14,7 +14,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: system-ui, 'Segoe UI', sans-serif;
   color: var(--cream);
 }
 #stage { text-align: center; padding: 18px 12px; }

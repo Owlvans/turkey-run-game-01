@@ -51,8 +51,11 @@
 
   const GobbleAudio = {
     unlock: ensureAudioContext,
+    hasContext() { return ctx !== null; },
     toggleMute() { muted = !muted; return muted; },
     isMuted() { return muted; },
+    playWhoosh() { noiseBurst(0.28, 0.16); tone(900, 240, 0.26, 'sine', 0.07); },
+    playSpottedSting() { tone(988, 988, 0.08, 'square', 0.12); tone(1318, 1318, 0.16, 'square', 0.12, 0.08); },
     playJump() { tone(320, 720, 0.16, 'square', 0.10); },
     playDuck() { tone(300, 140, 0.12, 'triangle', 0.10); },
     playCorn() { tone(880, 880, 0.07, 'sine', 0.12); tone(1320, 1320, 0.10, 'sine', 0.12, 0.06); },
