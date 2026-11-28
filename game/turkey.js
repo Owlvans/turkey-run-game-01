@@ -9,7 +9,7 @@
     belly: '#F0B269', wing: '#8A3E1A', wingLight: '#A85A24',
     tailDark: '#8A3E1A', tailMid: '#C85A1E', tailLight: '#F2A541', tailBand: '#7A2E14',
     head: '#FFF3D6', headShade: '#EAD9AE', beak: '#F28C28', beakDark: '#C85A1E',
-    wattle: '#B63849', wattleDark: '#8E2A38', leg: '#8A5A30', legLight: '#D98E4A',
+    wattle: '#C22438', wattleDark: '#8E2A38', leg: '#8A5A30', legLight: '#D98E4A',
     eye: '#392B39', rim: '#FFD08A', plum: '#392B39',
   };
 
@@ -80,7 +80,7 @@
         // that WIDENS and fades as jump height rises.
         const heightAbove = Math.max(0, this.groundY - this.y);
         const hFrac = Math.min(1, heightAbove / 260);
-        const shW = 34 + hFrac * 30, shA = 0.3 * (1 - hFrac * 0.55);
+        const shW = 54 + hFrac * 36, shA = 0.34 * (1 - hFrac * 0.55);
         const shGrad = ctx.createRadialGradient(this.x, this.groundY + 7, 2, this.x, this.groundY + 7, shW);
         shGrad.addColorStop(0, 'rgba(57,43,57,' + shA + ')');
         shGrad.addColorStop(1, 'rgba(57,43,57,0)');
@@ -99,6 +99,9 @@
         const duck = this.ducking && this.onGround;
         ctx.save();
         ctx.translate(this.x, baseY);
+        // V4: render scale only — the turkey reads as a CHARACTER, big on
+        // screen. Physics, bounds() and hitboxes are untouched.
+        ctx.scale(1.55, 1.55);
         ctx.rotate(0.05); // forward lean — a runner, not a statue
         // Squash & stretch around the feet: takeoff sy 1.06, landing 0.88,
         // horizontal reciprocal, easing back over ~110 ms (the timers).
@@ -181,25 +184,33 @@
         headGrad.addColorStop(0, '#FFF9E8');
         headGrad.addColorStop(1, PAL.headShade);
         ctx.fillStyle = headGrad;
-        ctx.beginPath(); ctx.arc(hx, hy, 11, 0, Math.PI * 2); ctx.fill();
-        // Beak with a smile line, wattle, eye with a catchlight.
+        ctx.beginPath(); ctx.arc(hx, hy, 12.5, 0, Math.PI * 2); ctx.fill();
+        // Beak OPEN mid-pant — this bird is fleeing for its life, plus a
+        // smile line on the upper beak.
         ctx.fillStyle = PAL.beak;
-        ctx.beginPath(); ctx.moveTo(hx + 9, hy - 2); ctx.lineTo(hx + 21, hy + 1); ctx.lineTo(hx + 9, hy + 5); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(hx + 10, hy - 3); ctx.lineTo(hx + 23, hy + 0.5); ctx.lineTo(hx + 10, hy + 3.5); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = PAL.beakDark;
+        ctx.beginPath(); ctx.moveTo(hx + 10, hy + 3.5); ctx.lineTo(hx + 20, hy + 4.5); ctx.lineTo(hx + 10, hy + 7.5); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = PAL.beakDark; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(hx + 10, hy + 1.5); ctx.lineTo(hx + 19, hy + 1.2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(hx + 11, hy + 0.8); ctx.lineTo(hx + 21, hy + 0.6); ctx.stroke();
         // Wattle: cranberry only, with a small DELAYED bounce (phase-lagged
         // behind the run cycle) and a cream edge for separation.
-        const wob = this.onGround && !this.hidden ? Math.sin(this.runPhase - 0.9) * 1.6 : 0;
+        const wob = this.onGround && !this.hidden ? Math.sin(this.runPhase - 0.9) * 2.0 : 0;
         ctx.fillStyle = PAL.wattle;
-        ctx.beginPath(); ctx.ellipse(hx + 6, hy + 8 + wob, 4, 7, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#FFF2D6'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.ellipse(hx + 6, hy + 8 + wob, 4, 7, 0, Math.PI * 0.9, Math.PI * 1.5); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(hx + 6, hy + 9 + wob, 5, 8.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#FFF2D6'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.ellipse(hx + 6, hy + 9 + wob, 5, 8.5, 0, Math.PI * 0.9, Math.PI * 1.5); ctx.stroke();
         ctx.fillStyle = PAL.wattleDark;
-        ctx.beginPath(); ctx.ellipse(hx + 7.5, hy + 10 + wob, 2, 4, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(hx + 7.5, hy + 11 + wob, 2.4, 4.8, 0, 0, Math.PI * 2); ctx.fill();
+        // Big readable eye: dark pupil, strong catchlight, and a worried
+        // brow angled down toward the beak — pure fleeing energy.
         ctx.fillStyle = PAL.eye;
-        ctx.beginPath(); ctx.arc(hx + 4, hy - 3, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx + 4, hy - 3, 3.6, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath(); ctx.arc(hx + 5, hy - 4, 1.1, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx + 5.2, hy - 4.2, 1.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(hx + 2.8, hy - 1.6, 0.8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = PAL.plum; ctx.lineWidth = 1.8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(hx - 1, hy - 9.5); ctx.lineTo(hx + 8, hy - 7.5); ctx.stroke();
         ctx.restore(); // head steady block
         ctx.restore();
         ctx.globalAlpha = 1;

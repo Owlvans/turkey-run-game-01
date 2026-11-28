@@ -103,8 +103,8 @@
 
   const UI = {
     setHover(p) { hoverPos = p; },
-    playButton: { x: 610, y: 322, w: 300, h: 56 },
-    helpButton: { x: 610, y: 390, w: 300, h: 46 },
+    playButton: { x: 726, y: 392, w: 210, h: 40 },
+    helpButton: { x: 726, y: 442, w: 210, h: 34 },
     backButton: { x: 330, y: 462, w: 300, h: 48 },
     resumeButton: { x: 330, y: 218, w: 300, h: 50 },
     pauseRestartButton: { x: 330, y: 280, w: 300, h: 50 },
@@ -115,47 +115,51 @@
       const { turkey, farmer } = game;
       // Scene first: the chase itself, drawn LARGE in the foreground —
       // a hero turkey mid-run with the farmer closing in behind it.
-      const heroTurkeyX = 452, heroFarmerX = 168, gy = turkey.groundY;
+      const heroTurkeyX = 430, heroFarmerX = 218, gy = turkey.groundY;
       // Soft ground shadows under the heroes, same as gameplay — nobody floats.
       ctx.fillStyle = 'rgba(57,43,57,0.32)';
-      ctx.beginPath(); ctx.ellipse(heroFarmerX + 2, gy + 8, 52, 8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(heroTurkeyX, gy + 8, 62, 9, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(heroFarmerX + 2, gy + 8, 120, 12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(heroTurkeyX, gy + 8, 110, 12, 0, 0, Math.PI * 2); ctx.fill();
       const savedGap = farmer.gap, savedTurkeyX = turkey.x;
+      const savedTPhase = turkey.runPhase, savedFPhase = farmer.runPhase;
       farmer.gap = heroTurkeyX - heroFarmerX;
       turkey.x = heroTurkeyX; // turkey.draw paints at turkey.x — move the hero
-      ctx.save(); ctx.translate(heroFarmerX, gy); ctx.scale(1.35, 1.35); ctx.translate(-heroFarmerX, -gy);
+      turkey.runPhase = 2.4; // mid-stride: legs split, full sprint pose
+      farmer.runPhase = 1.1;
+      ctx.save(); ctx.translate(heroFarmerX, gy); ctx.scale(1.15, 1.15); ctx.translate(-heroFarmerX, -gy);
       farmer.draw(ctx, heroTurkeyX);
       ctx.restore();
-      ctx.save(); ctx.translate(heroTurkeyX, gy); ctx.scale(1.6, 1.6); ctx.translate(-heroTurkeyX, -gy);
+      ctx.save(); ctx.translate(heroTurkeyX, gy); ctx.scale(2.75, 2.75); ctx.translate(-heroTurkeyX, -gy);
       turkey.draw(ctx);
       ctx.restore();
       farmer.gap = savedGap;
       turkey.x = savedTurkeyX;
+      turkey.runPhase = savedTPhase; farmer.runPhase = savedFPhase;
       // Big logo type across the top: deep offset shadow + gradient fill.
       ctx.textAlign = 'center';
       ctx.font = 'bold 86px Georgia, serif'; // the one serif in the game: the title
       ctx.fillStyle = 'rgba(62,32,12,0.85)';
-      ctx.fillText('GOBBLE RUN', W / 2 + 4, 110 + 4);
-      const logoGrad = ctx.createLinearGradient(0, 34, 0, 112);
+      ctx.fillText('GOBBLE RUN', W / 2 + 4, 148 + 4);
+      const logoGrad = ctx.createLinearGradient(0, 72, 0, 150);
       logoGrad.addColorStop(0, '#FFE9B8'); logoGrad.addColorStop(0.55, '#F2C14E'); logoGrad.addColorStop(1, '#D96C27');
       ctx.fillStyle = logoGrad;
-      ctx.fillText('GOBBLE RUN', W / 2, 110);
+      ctx.fillText('GOBBLE RUN', W / 2, 148);
       ctx.strokeStyle = 'rgba(62,32,12,0.6)'; ctx.lineWidth = 1.6;
-      ctx.strokeText('GOBBLE RUN', W / 2, 110);
+      ctx.strokeText('GOBBLE RUN', W / 2, 148);
       // Slim ribbon subtitle.
       ctx.fillStyle = PAL.rust;
-      ctx.beginPath(); ctx.roundRect(W / 2 - 168, 126, 336, 40, 20); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(W / 2 - 168, 164, 336, 40, 20); ctx.fill();
       ctx.strokeStyle = PAL.gold; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.roundRect(W / 2 - 168, 126, 336, 40, 20); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(W / 2 - 168, 164, 336, 40, 20); ctx.stroke();
       ctx.fillStyle = PAL.cream; ctx.font = 'bold 23px system-ui, sans-serif';
-      ctx.fillText('Escape the Feast!', W / 2, 154);
+      ctx.fillText('Escape the Feast!', W / 2, 192);
       ctx.font = '17px system-ui, sans-serif';
       ctx.fillStyle = PAL.ink;
-      ctx.fillText('Farmer Bramble wants YOU for Thanksgiving dinner — run 1,200 m to freedom!', W / 2, 192);
+      ctx.fillText('Farmer Bramble wants YOU for Thanksgiving dinner — run 1,200 m to freedom!', W / 2, 228);
       // Route badges over the scene.
       const badges = ['FARMYARD', 'OLD BARN', 'KITCHEN', 'FREEDOM'];
       badges.forEach((label, i) => {
-        const bx = 196 + i * 148, by = 200;
+        const bx = 196 + i * 148, by = 238;
         ctx.fillStyle = i === 3 ? PAL.olive : 'rgba(46,26,15,0.82)';
         ctx.beginPath(); ctx.roundRect(bx, by, 132, 30, 15); ctx.fill();
         ctx.strokeStyle = PAL.gold; ctx.lineWidth = 1.3;
@@ -395,15 +399,15 @@
       button(ctx, this.restartButton, '↻  RUN AGAIN  (R)', true);
       // Spotlight: a circular un-dimmed window on the REAL turkey in the
       // scene below the panel — no duplicate turkey vignette in the panel.
-      const sx = turkey.x, sy = turkey.groundY - 24;
+      const sx = turkey.x, sy = turkey.groundY - 30;
       ctx.save();
-      ctx.beginPath(); ctx.arc(sx, sy, 64, 0, Math.PI * 2); ctx.clip();
+      ctx.beginPath(); ctx.arc(sx, sy, 80, 0, Math.PI * 2); ctx.clip();
       world.drawBackground(ctx);
       game.farmer.draw(ctx, turkey.x);
       turkey.draw(ctx);
       ctx.restore();
       ctx.strokeStyle = PAL.gold; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(sx, sy, 64, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(sx, sy, 80, 0, Math.PI * 2); ctx.stroke();
     },
 
     hitButton(btn, mx, my) {

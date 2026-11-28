@@ -123,6 +123,22 @@
           ctx.beginPath(); ctx.ellipse(x + 190 + h * 60, 534, 17, 5, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = 'rgba(215,108,39,0.4)';
           ctx.beginPath(); ctx.ellipse(x + 182 + h * 60, 531, 10, 4, 0, 0, Math.PI * 2); ctx.fill();
+          // V4 foreground props (bottom edge only): pumpkins + a hay bale,
+          // so no gameplay frame has an empty foreground band.
+          const px = x + 96 + h * 90;
+          ctx.fillStyle = '#D96C27';
+          ctx.beginPath(); ctx.ellipse(px, 528, 17, 12, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(px + 24, 532, 12, 9, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(122,59,30,0.7)'; ctx.lineWidth = 2;
+          for (const dx of [-8, 0, 8]) {
+            ctx.beginPath(); ctx.moveTo(px + dx, 518); ctx.quadraticCurveTo(px + dx * 1.2, 528, px + dx, 538); ctx.stroke();
+          }
+          ctx.fillStyle = '#7A4A22'; ctx.fillRect(px - 2, 514, 4, 5);
+          ctx.fillStyle = '#C29350';
+          ctx.beginPath(); ctx.ellipse(x + 258, 530, 24, 11, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = 'rgba(98,63,59,0.55)'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(x + 258, 530, 24, 11, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(x + 240, 524); ctx.quadraticCurveTo(x + 258, 530, x + 276, 524); ctx.stroke();
         }
         ctx.restore();
       },
@@ -196,6 +212,15 @@
             ctx.fillStyle = 'rgba(163,83,57,0.5)'; ctx.fill();
           }
           ctx.restore();
+          ctx.fillStyle = 'rgba(163,83,57,0.5)';
+          // Scarecrow guarding the crop rows, same haze tone.
+          ctx.strokeStyle = 'rgba(163,83,57,0.65)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x + 430, gy); ctx.lineTo(x + 430, gy - 96); ctx.stroke();
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(x + 402, gy - 74); ctx.lineTo(x + 458, gy - 80); ctx.stroke();
+          ctx.fillStyle = 'rgba(163,83,57,0.6)';
+          ctx.beginPath(); ctx.arc(x + 430, gy - 106, 11, 0, Math.PI * 2); ctx.fill();
+          ctx.fillRect(x + 416, gy - 118, 28, 5);
           ctx.fillStyle = 'rgba(163,83,57,0.5)';
         }
         // Mid layer: autumn trees + split-rail fence, faster parallax.
@@ -317,11 +342,36 @@
           ctx.beginPath(); ctx.ellipse(x + 448, 172, 15, 10, 0, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#B33A2B'; ctx.beginPath(); ctx.roundRect(x + 440, 178, 17, 18, 3); ctx.fill();
         }
-        // Hanging pans: hook + handle, dark interior, bright rim arc — they
-        // must read as cookware, not lollipops.
-        const poff = -(this.scroll * 0.4 % 300);
-        for (let x = poff - 300; x < W + 300; x += 300) {
-          for (const [px, r] of [[600, 21], [652, 15]]) {
+        // Mid-height shelf row across the tile band: jars all the way.
+        const moff2 = -(this.scroll * 0.4 % 480);
+        for (let x = moff2 - 480; x < W + 480; x += 480) {
+          ctx.fillStyle = 'rgba(57,43,57,0.20)'; ctx.fillRect(x + 4, 322, 440, 6);
+          ctx.fillStyle = '#7A3B1E'; ctx.fillRect(x, 314, 440, 8);
+          const jarCols2 = ['#C85A1E', '#F2C14E', '#B33A2B', '#48736B', '#C85A1E', '#F2C14E', '#B33A2B', '#48736B', '#C85A1E', '#F2C14E'];
+          jarCols2.forEach((c, j) => {
+            const jx = x + 14 + j * 43;
+            ctx.fillStyle = 'rgba(255,249,232,0.88)';
+            ctx.beginPath(); ctx.roundRect(jx, 288, 26, 26, 4); ctx.fill();
+            ctx.fillStyle = c; ctx.fillRect(jx, 297, 26, 11);
+            ctx.fillStyle = '#7A3B1E'; ctx.fillRect(jx + 4, 282, 18, 6);
+          });
+        }
+        // Hanging rail across the FULL width: pans and ladles at even
+        // intervals, no empty stretch of wall up top.
+        ctx.fillStyle = '#4A2E33'; ctx.fillRect(0, 98, W, 5);
+        const poff = -(this.scroll * 0.4 % 170);
+        for (let x = poff - 170, pi = Math.floor(this.scroll * 0.4 / 170); x < W + 170; x += 170, pi++) {
+          if (Math.abs(pi) % 3 === 2) {
+            // A ladle in this slot instead of a pan.
+            ctx.strokeStyle = '#4A2E33'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(x + 85, 103); ctx.lineTo(x + 85, 138); ctx.stroke();
+            ctx.fillStyle = '#8A6A4A';
+            ctx.beginPath(); ctx.ellipse(x + 85, 147, 7, 10, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#3E2415';
+            ctx.beginPath(); ctx.ellipse(x + 85, 147, 4, 6, 0, 0, Math.PI * 2); ctx.fill();
+            continue;
+          }
+          for (const [px, r] of [[85, Math.abs(pi) % 2 ? 15 : 19]]) {
             // Hook on the rail + a flat handle with a hanging hole.
             ctx.strokeStyle = '#4A2E33'; ctx.lineWidth = 3;
             ctx.beginPath(); ctx.arc(x + px, 106, 5, Math.PI * 0.9, Math.PI * 2.05); ctx.stroke();
@@ -462,6 +512,13 @@
       ctx.beginPath(); ctx.arc(44, -56, 4, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#FFF3D6'; ctx.font = 'bold 11px system-ui, sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('HOT OVEN!', 39, -72);
+      // Light steam wisps curling off the hot oven.
+      ctx.strokeStyle = 'rgba(255,249,232,0.55)'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      for (const sx of [18, 39, 60]) {
+        ctx.beginPath(); ctx.moveTo(sx, -80);
+        ctx.bezierCurveTo(sx - 6, -92, sx + 6, -100, sx - 2, -114);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   }

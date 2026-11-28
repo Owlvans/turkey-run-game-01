@@ -76,13 +76,16 @@
         const x = this.x(turkeyX);
         const y = this.groundY;
         const s = Math.sin(this.runPhase) * 9;
-        // Soft ground shadow.
+        // Soft ground shadow (sized for the V4 render scale).
         ctx.save();
-        ctx.globalAlpha = 0.22; ctx.fillStyle = PAL.ink;
-        ctx.beginPath(); ctx.ellipse(x + 2, y + 7, 34, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 0.26; ctx.fillStyle = PAL.ink;
+        ctx.beginPath(); ctx.ellipse(x + 2, y + 7, 78, 11, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
         ctx.save();
         ctx.translate(x, y);
+        // V4: render scale only — a looming chaser, readable at thumbnail
+        // size. His gap/physics logic is untouched.
+        ctx.scale(2.5, 2.5);
         // Legs in overalls, boots with a highlight.
         ctx.strokeStyle = PAL.pants; ctx.lineWidth = 10; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(-4, -44); ctx.lineTo(-4 + s, -6); ctx.stroke();
@@ -142,13 +145,14 @@
         ctx.beginPath(); ctx.roundRect(-9, -134, 23, 17, 5); ctx.fill();
         ctx.fillStyle = PAL.hatShade; ctx.fillRect(-9, -124, 23, 3);
         ctx.fillStyle = PAL.hatBand; ctx.fillRect(-9, -121.5, 23, 4.5);
-        // Front arm + the carving knife: tapered blade, glint line, riveted handle.
+        // Front arm RAISED overhead + the carving knife: the blade angles
+        // up across the sky — a chopper about to come down.
         ctx.strokeStyle = PAL.skin; ctx.lineWidth = 7.5;
-        ctx.beginPath(); ctx.moveTo(15, -86); ctx.lineTo(30, -68); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(15, -86); ctx.lineTo(28, -106); ctx.stroke();
         ctx.strokeStyle = PAL.shirt; ctx.lineWidth = 8.5;
-        ctx.beginPath(); ctx.moveTo(15, -86); ctx.lineTo(23, -76); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(15, -86); ctx.lineTo(22, -97); ctx.stroke();
         ctx.save();
-        ctx.translate(31, -67); ctx.rotate(-0.32);
+        ctx.translate(29, -107); ctx.rotate(-0.85);
         ctx.fillStyle = PAL.knifeHandle;
         ctx.beginPath(); ctx.roundRect(-3, -3.5, 13, 7, 3); ctx.fill();
         ctx.fillStyle = PAL.hat;
